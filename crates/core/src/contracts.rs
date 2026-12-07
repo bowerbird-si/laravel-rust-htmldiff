@@ -175,6 +175,68 @@ fn recognizes_only_slash_delimiters_and_supported_flags() -> Result<(), HtmlDiff
 }
 
 #[test]
+fn rejects_oversized_raw_block_expressions_before_parsing() -> Result<(), HtmlDiffError> {
+    let default_max = 4 * 1024;
+    assert_eq!(Limits::default().max_block_expression_bytes(), default_max);
+    let at_limit = format!("/{}/i", "a".repeat(default_max - 3));
+    assert_eq!(
+        WordSplitter::convert_html_to_list_of_words("", &[&at_limit])?,
+        Vec::<String>::new()
+    );
+
+    // The full raw expression is counted, including delimiters and the unsupported flag.
+    let over_limit = format!("/{}/Q", "a".repeat(default_max - 2));
+    assert_eq!(
+        WordSplitter::convert_html_to_list_of_words("", &[&over_limit]),
+        Err(HtmlDiffError::BlockExpressionTooLong {
+            actual: default_max + 1,
+            max: default_max
+        })
+    );
+    assert_eq!(
+        Diff::new("", "").add_block_expression(over_limit).build(),
+        Err(HtmlDiffError::BlockExpressionTooLong {
+            actual: default_max + 1,
+            max: default_max
+        })
+    );
+
+    let limits = Limits::new().with_max_block_expression_bytes(4);
+    assert_eq!(limits.max_block_expression_bytes(), 4);
+    assert_eq!(
+        Diff::new("", "")
+            .limits(limits.clone())
+            .add_block_expression("/é/")
+            .build()?,
+        ""
+    );
+    assert_eq!(
+        Diff::new("", "")
+            .limits(limits)
+            .add_block_expression("/é/i")
+            .build(),
+        Err(HtmlDiffError::BlockExpressionTooLong { actual: 5, max: 4 })
+    );
+    assert_eq!(Limits::unlimited().max_block_expression_bytes(), usize::MAX);
+    Ok(())
+}
+
+#[test]
+fn joins_fifty_thousand_nbsp_segments_without_rescanning() -> Result<(), HtmlDiffError> {
+    let whitespace = " &nbsp;".repeat(50_000);
+    let input = format!("x{whitespace}end");
+    let start = std::time::Instant::now();
+    let words = WordSplitter::convert_html_to_list_of_words(&input, &[])?;
+    let elapsed = start.elapsed();
+    assert_eq!(words, ["x", whitespace.as_str(), "end"]);
+    assert!(
+        elapsed < std::time::Duration::from_secs(1),
+        "split took {elapsed:?}"
+    );
+    Ok(())
+}
+
+#[test]
 fn configures_regex_limits() -> Result<(), HtmlDiffError> {
     let strict = Limits::new()
         .with_regex_size_limit(1)

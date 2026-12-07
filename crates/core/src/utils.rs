@@ -1,3 +1,5 @@
+// Ported from ssddanbrown/htmldiff v2.0.0 (src/Utils.php, b7bc848b, MIT License).
+
 use std::borrow::Cow;
 use std::sync::LazyLock;
 

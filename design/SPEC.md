@@ -34,12 +34,14 @@ Upstream internal classes (`Action`, `Mode`, `DiffMatch`, `Operation`, `MatchOpt
   - `max_input_bytes: usize` — default `4 * 1024 * 1024` (4 MiB per input string).
   - `max_tokens: usize` — default `500_000` (per input string).
   - `max_block_expressions: usize` — default `64`.
+  - `max_block_expression_bytes: usize` — default `4 * 1024` (4 KiB raw source length per block expression, checked before parsing or allocation).
   - `regex_size_limit: usize` — default `1 * 1024 * 1024` (1 MiB compiled regex limit via `RegexBuilder::size_limit`).
   - `regex_dfa_size_limit: usize` — default `1 * 1024 * 1024` (1 MiB DFA cache limit via `RegexBuilder::dfa_size_limit`).
-  - `max_match_comparisons: usize` — default `10_000_000` (total candidate occurrence checks across all `MatchFinder` passes in a single `build()` call).
-  - Constructors & fluent setters: `Limits::default()`, `Limits::new()`, `Limits::unlimited()`, `with_max_input_bytes`, `with_max_tokens`, `with_max_block_expressions`, `with_regex_size_limit`, `with_regex_dfa_size_limit`, `with_max_match_comparisons`, plus public getter methods for each field.
+  - `max_match_comparisons: usize` — default `10_000_000` (total candidate occurrence checks across all `MatchFinder` passes in a single `build()` call; does not meter regex scanning or window-index construction).
+  - Constructors & fluent setters: `Limits::default()`, `Limits::new()`, `Limits::unlimited()`, `with_max_input_bytes`, `with_max_tokens`, `with_max_block_expressions`, `with_max_block_expression_bytes`, `with_regex_size_limit`, `with_regex_dfa_size_limit`, `with_max_match_comparisons`, plus public getter methods for each field.
 - **`HtmlDiffError`** (`#[non_exhaustive]`, `thiserror::Error`, `Clone`, `Debug`, `PartialEq`, `Eq`):
   - `InvalidOption { name: &'static str, message: &'static str }`
+  - `BlockExpressionTooLong { actual: usize, max: usize }`
   - `InvalidBlockExpression { expression: String, message: String }`
   - `OverlappingBlockExpression { expression: String, offset: usize }`
   - `InputTooLarge { side: &'static str, actual: usize, max: usize }`
@@ -111,7 +113,7 @@ Each string passed to `add_block_expression` is parsed as follows:
     - `'<'`: flush non-empty `current_word`, start `"<"`, `last_char_bytes = 1`, `mode = Tag`.
     - `'&'`: flush non-empty `current_word`, start `"&"`, `last_char_bytes = 1`, `mode = Entity`.
     - ASCII whitespace (`is_ascii_ws(ch)`): flush non-empty `current_word`, start `ch`, `last_char_bytes = ch.len_utf8()`, `mode = Whitespace`.
-    - If `(is_word_char(ch) && current_word.is_empty()) || trailing_suffix_is_word(&current_word, last_char_bytes)` (matching PHP's exact `&&` / `||` precedence and `substr($currentWord, -$lastCharSize)` check in `WordSplitter.php:97-98`, where `trailing_suffix_is_word` slices `&bytes[start..]` with `start = if last_char_bytes == 0 || last_char_bytes >= bytes.len() { 0 } else { bytes.len() - last_char_bytes }` and returns `std::str::from_utf8(&bytes[start..]).is_ok_and(is_word)`, so `last_char_bytes == 0` tests the whole `current_word` and a suffix starting inside a multibyte character returns `false`, matching PHP `aéx` with `aé` grouped yielding `["aé", "x"]`): append `ch` to `current_word` and update `last_char_bytes = ch.len_utf8()`. Thus a single punctuation character immediately following a word character attaches to that word (`"Voix,"`, `"World!"`).
+    - If `(is_word_char(ch) && current_word.is_empty()) || trailing_suffix_is_word(&current_word, last_char_bytes)` (matching PHP's exact `&&` / `||` precedence and `substr($currentWord, -$lastCharSize)` check in `WordSplitter.php:97-98`, where `trailing_suffix_is_word` slices `&bytes[start..]` with `start = if last_char_bytes == 0 || last_char_bytes >= bytes.len() { 0 } else { bytes.len() - last_char_bytes }` and returns `std::str::from_utf8(&bytes[start..]).is_ok_and(is_word)`, so `last_char_bytes == 0` tests the whole `current_word` and a suffix starting inside a multibyte character returns `false` — yielding `["aé", "x"]` in Rust when `aé` is grouped in `aéx`, whereas PHP's last-byte block lookup yields `["aéx"]`, recorded in `options.json`): append `ch` to `current_word` and update `last_char_bytes = ch.len_utf8()`. Thus a single punctuation character immediately following a word character attaches to that word (`"Voix,"`, `"World!"`).
     - Otherwise: flush non-empty `current_word`, start `ch`, `last_char_bytes = ch.len_utf8()`.
   - `Tag`:
     - `'>'` (first `'>'` encountered, even inside quotes): append `'>'`, push `current_word`, clear `current_word`, `last_char_bytes = 0`, `mode = Character` (`'>'` is never whitespace).
@@ -135,8 +137,8 @@ Each string passed to `add_block_expression` is parsed as follows:
     - `" &nbsp;"` -> `[" ", "&nbsp;"]` (`words.len() == 2`, NOT `> 2`, so not joined)
     - `"x &nbsp;"` -> `["x", " &nbsp;"]` (`words.len() == 3 > 2`, joined into single whitespace token)
 - **Character classes:**
-  - `is_whitespace(s)`: non-empty concatenation of ASCII whitespace (`' '`, `'\t'`, `'\n'`, `'\r'`, `'\x0b'`, `'\x0c'`) and literal `"&nbsp;"` (matching PHP `/^(\s|&nbsp;)+$/`).
-  - `is_word_char(ch)` / `is_word(s)`: matches PHP PCRE2 `/[\w#@]+/u` exactly using `[\p{L}\p{N}\p{Mn}\p{Pc}#@]` (Unicode letters, numbers, nonspacing marks `Mn`, connector punctuation `Pc`, `'#'`, and `'@'`; excludes `Join_Control` U+200C/U+200D, `Mc`, and `Me` to match PCRE2 `/u` `\w`).
+  - `is_whitespace(s)`: non-empty concatenation of ASCII whitespace (`' '`, `'\t'`, `'\n'`, `'\r'`, `'\x0b'`, `'\x0c'`) and literal `"&nbsp;"` (matching PHP `/^(\s|&nbsp;)+$/`). During tokenization, whitespace classification of each emitted token is tracked in `O(1)` so repeated `&nbsp;` joins never rescan the growing token.
+  - `is_word_char(ch)` / `is_word(s)`: uses `[\p{L}\p{N}\p{Mn}\p{Pc}#@]` (Unicode letters, numbers, nonspacing marks `Mn`, connector punctuation `Pc`, `'#'`, and `'@'`; excluding `Join_Control` U+200C/U+200D, `Mc`, and `Me` to match PCRE2 `/u` `\w` category rules). Because Rust's `regex-syntax` ships Unicode 16 tables while the pinned PHP 8.4 oracle ships PCRE2 10.44 (Unicode 15.1), code points newly assigned in Unicode 16 (such as `U+1C89` and `U+0897`) classify as word characters in Rust and non-word characters in the oracle; this Unicode database version difference is declared in `parity.toml` and covered by conformance cases.
 
 ### 2. Tag classification & attribute stripping (`Utils`)
 

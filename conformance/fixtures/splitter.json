@@ -179,6 +179,20 @@
             ]
         },
         {
+            "id": "unicode-16-1c89",
+            "out": [
+                "aᲉ",
+                "b"
+            ]
+        },
+        {
+            "id": "unicode-16-0897",
+            "out": [
+                "aࢗ",
+                "b"
+            ]
+        },
+        {
             "id": "emoji-and-punctuation",
             "out": [
                 "hi!",

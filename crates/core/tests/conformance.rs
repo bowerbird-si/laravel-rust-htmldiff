@@ -31,8 +31,7 @@ fn php_fixtures() -> Result<(), Box<dyn Error>> {
         for (case, fixture) in cases.iter().zip(fixtures) {
             assert_eq!(case["id"], fixture["id"], "{group:?}");
             let actual = evaluate(case).map_err(|error| format!("{}: {error}", case["id"]))?;
-            // Intentional UTF-8 block divergence: record PHP's result without treating it as
-            // the Rust contract, and assert both sides so a changed oracle is still noticed.
+            // Assert both sides of declared divergences so a changed oracle is still noticed.
             if let Some(expected_rust) = case.get("rust_out") {
                 assert_eq!(
                     case["php_out"], fixture["out"],

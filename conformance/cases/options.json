@@ -1,6 +1,13 @@
 {
   "cases": [
     {
+      "id": "granularity-four-keeps-whitespace",
+      "fn": "diff.build",
+      "old": "A X B Z A B Q",
+      "new": " A B ",
+      "repeating_words_accuracy": 0.5
+    },
+    {
       "id": "repetition-0.0",
       "fn": "diff.build",
       "old": "a a a a a b",

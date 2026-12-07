@@ -1,3 +1,7 @@
+// Ported from ssddanbrown/htmldiff v2.0.0 (src/MatchFinder.php, b7bc848b, MIT License).
+// Ported from ssddanbrown/htmldiff v2.0.0 (src/DiffMatch.php, b7bc848b, MIT License).
+// Ported from ssddanbrown/htmldiff v2.0.0 (src/MatchOptions.php, b7bc848b, MIT License).
+
 use std::{borrow::Cow, collections::HashMap, mem, ops::Range};
 
 use crate::{HtmlDiffError, utils::Utils};
@@ -203,4 +207,57 @@ pub(crate) fn remove_orphans<'a>(
         }
         None
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::Value;
+
+    use super::{MatchFinder, MatchOptions, remove_orphans};
+    use crate::{Diff, WordSplitter, render::render};
+
+    #[test]
+    fn four_token_windows_match_spaces_pruned_at_granularity_one() -> Result<(), Box<dyn std::error::Error>> {
+        let cases: Value = serde_json::from_str(include_str!("../../../conformance/cases/options.json"))?;
+        let case = cases["cases"]
+            .as_array()
+            .ok_or("missing options cases")?
+            .iter()
+            .find(|case| case["id"] == "granularity-four-keeps-whitespace")
+            .ok_or("missing granularity fixture")?;
+        let old_html = case["old"].as_str().ok_or("missing old HTML")?;
+        let new_html = case["new"].as_str().ok_or("missing new HTML")?;
+        let accuracy = case["repeating_words_accuracy"]
+            .as_f64()
+            .ok_or("missing accuracy")?;
+        let old = WordSplitter::convert_html_to_list_of_words(old_html, &[])?;
+        let new = WordSplitter::convert_html_to_list_of_words(new_html, &[])?;
+        let mut finder = MatchFinder::new(
+            &old,
+            &new,
+            MatchOptions {
+                repeating_words_accuracy: accuracy,
+                ignore_whitespace_differences: true,
+            },
+            usize::MAX,
+        );
+        assert_eq!(finder.granularity, 4);
+        let full = Diff::new(old_html, new_html)
+            .repeating_words_accuracy(accuracy)
+            .build()?;
+        // At granularity one, three spaces exceed the 2.5 occurrence threshold
+        // and the first A starts a match before the four-token window.
+        finder.granularity = 1;
+        let one = render(
+            &old,
+            &new,
+            remove_orphans(&old, &new, finder.find_matching_blocks()?, 0.0),
+        );
+        assert_eq!(
+            full,
+            r#"<del class="diffdel">A X B Z</del> A B <del class="diffdel">Q</del>"#
+        );
+        assert_ne!(one, full);
+        Ok(())
+    }
 }

@@ -97,6 +97,32 @@
       "block_expressions": []
     },
     {
+      "id": "unicode-16-1c89",
+      "fn": "word_splitter.split",
+      "text": "a\u1c89b",
+      "block_expressions": [],
+      "php_out": [
+        "a\u1c89",
+        "b"
+      ],
+      "rust_out": [
+        "a\u1c89b"
+      ]
+    },
+    {
+      "id": "unicode-16-0897",
+      "fn": "word_splitter.split",
+      "text": "a\u0897b",
+      "block_expressions": [],
+      "php_out": [
+        "a\u0897",
+        "b"
+      ],
+      "rust_out": [
+        "a\u0897b"
+      ]
+    },
+    {
       "id": "emoji-and-punctuation",
       "fn": "word_splitter.split",
       "text": "hi!🙂 there?😃",

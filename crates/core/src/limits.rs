@@ -14,6 +14,8 @@ pub struct Limits {
     pub max_tokens: usize,
     /// Maximum number of block expressions.
     pub max_block_expressions: usize,
+    /// Maximum raw UTF-8 bytes per block expression, including delimiters and flags.
+    pub max_block_expression_bytes: usize,
     /// Maximum compiled size per block expression.
     pub regex_size_limit: usize,
     /// Maximum DFA cache size per block expression.
@@ -28,6 +30,7 @@ impl Default for Limits {
             max_input_bytes: 4 * 1024 * 1024,
             max_tokens: 500_000,
             max_block_expressions: 64,
+            max_block_expression_bytes: 4 * 1024,
             regex_size_limit: 1024 * 1024,
             regex_dfa_size_limit: 1024 * 1024,
             max_match_comparisons: 10_000_000,
@@ -36,14 +39,26 @@ impl Default for Limits {
 }
 
 macro_rules! limit_accessors {
-    ($field:ident, $setter:ident, $description:literal) => {
+    ($field:ident, $setter:ident, $description:literal, $example:literal) => {
         #[doc = concat!("Returns the configured ", $description, " (Rust-only).")]
+        #[doc = ""]
+        #[doc = "```"]
+        #[doc = "use laravel_rust_htmldiff_core::Limits;"]
+        #[doc = "let limits = Limits::new();"]
+        #[doc = concat!("assert_eq!(limits.", stringify!($field), "(), limits.", stringify!($field), ");")]
+        #[doc = "```"]
         #[must_use]
         pub fn $field(&self) -> usize {
             self.$field
         }
 
         #[doc = concat!("Sets the ", $description, " (Rust-only).")]
+        #[doc = ""]
+        #[doc = "```"]
+        #[doc = "use laravel_rust_htmldiff_core::Limits;"]
+        #[doc = concat!("let limits = Limits::new().", stringify!($setter), "(", $example, ");")]
+        #[doc = concat!("assert_eq!(limits.", stringify!($field), "(), ", $example, ");")]
+        #[doc = "```"]
         #[must_use]
         pub fn $setter(mut self, value: usize) -> Self {
             self.$field = value;
@@ -54,6 +69,11 @@ macro_rules! limit_accessors {
 
 impl Limits {
     /// Creates the default limits (Rust-only).
+    ///
+    /// ```
+    /// use laravel_rust_htmldiff_core::Limits;
+    /// assert_eq!(Limits::new(), Limits::default());
+    /// ```
     #[must_use]
     pub fn new() -> Self {
         Self::default()
@@ -62,39 +82,60 @@ impl Limits {
     /// Disables the crate's limits (analogous to PHP's unbounded input).
     ///
     /// Use only with trusted inputs. The regex engine still applies its own implementation limits.
+    ///
+    /// ```
+    /// use laravel_rust_htmldiff_core::Limits;
+    /// assert_eq!(Limits::unlimited().max_input_bytes(), usize::MAX);
+    /// ```
     #[must_use]
     pub fn unlimited() -> Self {
         Self {
             max_input_bytes: usize::MAX,
             max_tokens: usize::MAX,
             max_block_expressions: usize::MAX,
+            max_block_expression_bytes: usize::MAX,
             regex_size_limit: usize::MAX,
             regex_dfa_size_limit: usize::MAX,
             max_match_comparisons: usize::MAX,
         }
     }
 
-    limit_accessors!(max_input_bytes, with_max_input_bytes, "maximum bytes per input");
-    limit_accessors!(max_tokens, with_max_tokens, "maximum tokens per input");
+    limit_accessors!(
+        max_input_bytes,
+        with_max_input_bytes,
+        "maximum bytes per input",
+        "1024"
+    );
+    limit_accessors!(max_tokens, with_max_tokens, "maximum tokens per input", "100");
     limit_accessors!(
         max_block_expressions,
         with_max_block_expressions,
-        "maximum block expression count"
+        "maximum block expression count",
+        "4"
+    );
+    limit_accessors!(
+        max_block_expression_bytes,
+        with_max_block_expression_bytes,
+        "maximum raw bytes per block expression",
+        "256"
     );
     limit_accessors!(
         regex_size_limit,
         with_regex_size_limit,
-        "compiled regex size limit"
+        "compiled regex size limit",
+        "8192"
     );
     limit_accessors!(
         regex_dfa_size_limit,
         with_regex_dfa_size_limit,
-        "regex DFA cache size limit"
+        "regex DFA cache size limit",
+        "8192"
     );
     limit_accessors!(
         max_match_comparisons,
         with_max_match_comparisons,
-        "candidate occurrence check limit"
+        "candidate occurrence check limit",
+        "1000"
     );
 
     pub(crate) fn check_input(&self, side: &'static str, text: &str) -> Result<(), HtmlDiffError> {
@@ -126,6 +167,14 @@ pub enum HtmlDiffError {
         name: &'static str,
         /// Why the option was rejected.
         message: &'static str,
+    },
+    /// A block expression exceeds the raw byte limit.
+    #[error("block expression contains {actual} bytes, exceeding the limit of {max}")]
+    BlockExpressionTooLong {
+        /// The supplied raw pattern length in UTF-8 bytes.
+        actual: usize,
+        /// The configured maximum length.
+        max: usize,
     },
     /// A pattern or flag cannot be compiled with the configured regex settings.
     #[error("invalid block expression {expression:?}: {message}")]

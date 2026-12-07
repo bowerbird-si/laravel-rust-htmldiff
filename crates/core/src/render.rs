@@ -1,3 +1,7 @@
+// Ported from ssddanbrown/htmldiff v2.0.0 (src/Diff.php, b7bc848b, MIT License).
+// Ported from ssddanbrown/htmldiff v2.0.0 (src/Action.php, b7bc848b, MIT License).
+// Ported from ssddanbrown/htmldiff v2.0.0 (src/Operation.php, b7bc848b, MIT License).
+
 use crate::{matching::DiffMatch, utils::Utils};
 
 pub(crate) enum Action {

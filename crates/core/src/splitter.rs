@@ -1,3 +1,6 @@
+// Ported from ssddanbrown/htmldiff v2.0.0 (src/WordSplitter.php, b7bc848b, MIT License).
+// Ported from ssddanbrown/htmldiff v2.0.0 (src/Mode.php, b7bc848b, MIT License).
+
 use std::collections::{HashMap, hash_map::Entry};
 use std::mem;
 
@@ -24,6 +27,13 @@ pub(crate) enum Mode {
 
 impl WordSplitter {
     /// Equivalent to PHP's `convertHtmlToListOfWords`, with default resource limits.
+    ///
+    /// ```
+    /// use laravel_rust_htmldiff_core::{HtmlDiffError, WordSplitter};
+    /// let words = WordSplitter::convert_html_to_list_of_words("<p>Hello!</p>", &[])?;
+    /// assert_eq!(words, ["<p>", "Hello!", "</p>"]);
+    /// # Ok::<(), HtmlDiffError>(())
+    /// ```
     pub fn convert_html_to_list_of_words(
         text: &str,
         block_expressions: &[&str],
@@ -32,6 +42,14 @@ impl WordSplitter {
     }
 
     /// Like PHP's `convertHtmlToListOfWords`, with caller-supplied resource limits.
+    ///
+    /// ```
+    /// use laravel_rust_htmldiff_core::{HtmlDiffError, Limits, WordSplitter};
+    /// let limits = Limits::new().with_max_tokens(1);
+    /// let words = WordSplitter::convert_html_to_list_of_words_with_limits("hi", &[], &limits)?;
+    /// assert_eq!(words, ["hi"]);
+    /// # Ok::<(), HtmlDiffError>(())
+    /// ```
     pub fn convert_html_to_list_of_words_with_limits(
         text: &str,
         block_expressions: &[&str],
@@ -67,7 +85,9 @@ impl WordSplitter {
 
         let mut splitter = Tokenizer {
             words: Vec::new(),
+            words_is_whitespace: Vec::new(),
             current: String::new(),
+            known_whitespace_bytes: 0,
             mode: Mode::Character,
             last_char_bytes: 1,
             side,
@@ -95,7 +115,10 @@ impl WordSplitter {
 
 struct Tokenizer {
     words: Vec<String>,
+    words_is_whitespace: Vec<bool>,
     current: String,
+    // A joined run never needs to be scanned again. Only classify the appended suffix.
+    known_whitespace_bytes: usize,
     mode: Mode,
     last_char_bytes: usize,
     side: &'static str,
@@ -103,6 +126,15 @@ struct Tokenizer {
 }
 
 impl Tokenizer {
+    fn current_is_whitespace(&self) -> bool {
+        let suffix = &self.current[self.known_whitespace_bytes..];
+        if suffix.is_empty() {
+            self.known_whitespace_bytes != 0
+        } else {
+            Utils::is_whitespace(suffix)
+        }
+    }
+
     fn flush(&mut self) -> Result<(), HtmlDiffError> {
         if self.current.is_empty() {
             return Ok(());
@@ -114,7 +146,10 @@ impl Tokenizer {
                 max: self.max_tokens,
             });
         }
+        let is_whitespace = self.current_is_whitespace();
         self.words.push(mem::take(&mut self.current));
+        self.words_is_whitespace.push(is_whitespace);
+        self.known_whitespace_bytes = 0;
         Ok(())
     }
 
@@ -158,12 +193,14 @@ impl Tokenizer {
                 }
                 // The PHP check happens after pushing the entity, with a strict length > 2.
                 if self.words.len() >= 2
-                    && Utils::is_whitespace(&self.current)
-                    && self.words.last().is_some_and(|last| Utils::is_whitespace(last))
+                    && self.current_is_whitespace()
+                    && self.words_is_whitespace.last() == Some(&true)
                 {
                     if let Some(mut space) = self.words.pop() {
+                        self.words_is_whitespace.pop();
                         space.push_str(&self.current);
                         self.current = space;
+                        self.known_whitespace_bytes = self.current.len();
                     }
                     self.mode = Mode::Whitespace;
                 } else {
@@ -198,6 +235,12 @@ pub(crate) fn compile_expressions<'a, S: AsRef<str>>(
         .iter()
         .map(|expression| {
             let original = expression.as_ref();
+            if original.len() > limits.max_block_expression_bytes {
+                return Err(HtmlDiffError::BlockExpressionTooLong {
+                    actual: original.len(),
+                    max: limits.max_block_expression_bytes,
+                });
+            }
             let invalid = |message| HtmlDiffError::InvalidBlockExpression {
                 expression: original.to_owned(),
                 message,

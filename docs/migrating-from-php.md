@@ -45,6 +45,9 @@ let configured = Diff::new(old, new)
   you previously relied on PHP's non-Unicode shorthand classes.
 - Grouping uses UTF-8 start and end byte offsets and ignores zero-width matches. A multibyte
   block may therefore tokenize differently from PHP. Test those patterns against real inputs.
+- Word splitting uses Unicode 16 categories rather than the pinned PHP oracle's Unicode 15.1
+  categories. Check token boundaries if your inputs include newly assigned characters such as
+  `U+1C89` or `U+0897`.
 - PHP's public algorithm internals are private to the Rust crate. Inspect tokenization with
   `WordSplitter` and generate diffs through `Diff`.
 - PHP's stdout debug helpers have no equivalent. Inspect the builder with `Debug` and handle

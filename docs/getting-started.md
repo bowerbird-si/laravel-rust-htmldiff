@@ -2,11 +2,10 @@
 
 Install the adapter for Laravel for Rust or the framework-free core crate, then compare two revisions and get annotated HTML back as a string.
 
-Use Rust 1.99 or later. The adapter works with Laravel for Rust 0.2. The package is not yet released
-to crates.io, so install it from Git.
+Use Rust 1.99 or later. The adapter works with Laravel for Rust 0.2. Install the adapter from crates.io.
 
 ```shellscript
-cargo add laravel-rust-htmldiff --git https://github.com/bowerbird-si/laravel-rust-htmldiff
+cargo add laravel-rust-htmldiff@0.1
 ```
 
 For a standalone application, substitute `laravel-rust-htmldiff-core` in the command and use

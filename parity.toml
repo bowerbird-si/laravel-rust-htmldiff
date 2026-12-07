@@ -23,7 +23,7 @@ command = "conformance/generate.sh"
 outputs = ["conformance/fixtures"]
 
 [fixtures]
-count = 72
+count = 75
 source = "self"
 
 [parity]
@@ -130,6 +130,7 @@ upstream = "Multi-pass match granularity (min(4, min(old, new)) down to 1, stopp
 status = "covered"
 tests = [
   "conformance/cases/upstream.json#match-granularity",
+  "conformance/cases/options.json#granularity-four-keeps-whitespace",
   "conformance/cases/upstream.json#edge-changes",
 ]
 core = true
@@ -203,7 +204,7 @@ core = true
 id = "diff.pcre_block_expressions"
 upstream = "Arbitrary PCRE delimiters, modifiers, lookarounds, backreferences, and non-Unicode ASCII shorthand classes in Diff::addBlockExpression"
 status = "diverged"
-reason = "Rust compiles block expressions with the linear-time regex crate (accepting raw Rust regex syntax and /pattern/flags for i/m/s/u/x) and rejects lookarounds, backreferences, and unknown flags with HtmlDiffError::InvalidBlockExpression; Unicode character classes apply unless disabled."
+reason = "Rust compiles block expressions with the regex crate (accepting raw Rust regex syntax and /pattern/flags for i/m/s/u/x) and rejects lookarounds, backreferences, and unknown flags with HtmlDiffError::InvalidBlockExpression; Unicode character classes apply unless disabled."
 tests = [
   "crates/core/src/contracts.rs::recognizes_only_slash_delimiters_and_supported_flags",
 ]
@@ -222,14 +223,26 @@ tests = [
 core = false
 
 [[ability]]
+id = "splitter.unicode_version"
+upstream = "WordSplitter word classification using PCRE2 10.44 (Unicode 15.1) in the pinned PHP 8.4 oracle"
+status = "diverged"
+reason = "Rust's regex-syntax uses Unicode 16 category tables. Newly assigned code points such as U+1C89 and U+0897 are word characters in Rust but not in the pinned PHP oracle."
+tests = [
+  "conformance/cases/splitter.json#unicode-16-1c89",
+  "conformance/cases/splitter.json#unicode-16-0897",
+]
+core = false
+
+[[ability]]
 id = "diff.limits_and_builder_lifecycle"
 upstream = "Diff::excecute spelling, single-use mutable build() clearing source strings, unchecked numeric properties, and unbounded input/comparison work"
 status = "diverged"
-reason = "Rust spells the static helper Diff::execute, keeps Diff::build(&self) reusable, validates finite 0.0..=1.0 options, block expressions, and resource/work-budget Limits up front, and returns Result<String, HtmlDiffError>."
+reason = "Rust spells the static helper Diff::execute, keeps Diff::build(&self) reusable, returns typed errors, and validates numeric options, raw pattern bytes (max_block_expression_bytes), regex compilation, and input bytes before the identical-input shortcut. Regex::find_iter runs before matching and can be quadratic in input length on adversarial patterns. max_match_comparisons only meters candidate checks in MatchFinder::find_match, not regex scanning or window-index construction."
 tests = [
   "crates/core/src/contracts.rs::build_is_reusable",
   "crates/core/src/contracts.rs::validates_options_and_limits_in_order_even_on_equal_inputs",
   "crates/core/src/contracts.rs::bounds_match_work_per_build",
+  "crates/core/src/contracts.rs::rejects_oversized_raw_block_expressions_before_parsing",
 ]
 core = false
 

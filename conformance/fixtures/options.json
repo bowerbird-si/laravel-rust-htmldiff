@@ -10,6 +10,10 @@
     "group": "options",
     "cases": [
         {
+            "id": "granularity-four-keeps-whitespace",
+            "out": "<del class=\"diffdel\">A X B Z</del> A B <del class=\"diffdel\">Q</del>"
+        },
+        {
             "id": "repetition-0.0",
             "out": "<del class=\"diffmod\">a a a a a b</del><ins class=\"diffmod\">a a a a a c</ins>"
         },

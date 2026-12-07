@@ -16,13 +16,19 @@ untrusted too. It is still present in the generated HTML.
 | Input bytes | 4 MiB per revision |
 | Tokens | 500,000 per revision |
 | Block expression count | 64 |
+| Raw block expression bytes | 4 KiB per expression |
 | Compiled regex size | 1 MiB per expression |
 | Regex DFA cache | 1 MiB per expression |
 | Candidate comparisons | 10,000,000 per build |
 
-On `WorkBudgetExceeded`, no partial diff is returned. Split large or repetitive revisions into
-smaller sections or offer a view without a diff. The comparison budget counts examined occurrences,
-not elapsed time. It does not impose a deadline for regex matching or tokenization. Reserve
-`Limits::unlimited()` for trusted input.
+`max_block_expression_bytes` caps the raw pattern, including delimiters and flags, before parsing
+or compilation. During tokenization, `Regex::find_iter` runs before the matcher comparison counter.
+It can take quadratic time in the input length on adversarial patterns. Use trusted configuration
+for block expressions. If you accept user-supplied patterns, set a tight `max_input_bytes` limit.
+
+`max_match_comparisons` counts candidate occurrence checks in `MatchFinder::find_match`. It does
+not meter regex scanning, window-index construction, or elapsed time. On `WorkBudgetExceeded`,
+no partial diff is returned. Split large or repetitive revisions into smaller sections or offer a
+view without a diff. Reserve `Limits::unlimited()` for trusted input.
 
 Report vulnerabilities using the [security policy](../SECURITY.md).

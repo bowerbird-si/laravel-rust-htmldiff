@@ -22,5 +22,5 @@ scripts/kit parity check     # fails if the committed fixtures differ from what 
 Never edit a fixture by hand. The php-parity skill describes cases, diffs and differences from PHP.
 
 The heavy attribute fixture stores a SHA-256 digest of the PHP result instead of repeating a large
-attribute in JSON. The UTF-8 start, UTF-8 end, and zero-width cases record both the PHP result and the
-documented Rust result. The test verifies both rather than silently skipping those fixtures.
+attribute in JSON. The UTF-8 block, zero-width, and Unicode version divergences record both the PHP result
+and the documented Rust result. The test verifies both rather than silently skipping those fixtures.
