@@ -1,6 +1,6 @@
 # Security and limits
 
-The diff engine limits input and matching work, but preserves HTML tags and attributes from both revisions. Only display the result after applying your HTML policy.
+Bound HTML diff inputs and matching work, and sanitize output before displaying untrusted revisions.
 
 ## Filter the final HTML
 
@@ -32,3 +32,8 @@ no partial diff is returned. Split large or repetitive revisions into smaller se
 view without a diff. Reserve `Limits::unlimited()` for trusted input.
 
 Report vulnerabilities using the [security policy](../SECURITY.md).
+
+## Next steps
+
+- Look up every `HtmlDiffError` limit variant in [Troubleshooting](troubleshooting.md).
+- Copy bounded diff and fallback patterns from the [Cookbook](cookbook.md).

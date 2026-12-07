@@ -1,6 +1,6 @@
 # Migrating from PHP
 
-Replace ssddanbrown/htmldiff calls with the Rust builder, and check the differences in regex syntax, resource limits, and error handling before switching your app.
+Replace ssddanbrown/htmldiff calls with the Rust builder, and check regex syntax, resource limits, and error handling before switching.
 
 ## Replace calls
 
@@ -54,5 +54,10 @@ let configured = Diff::new(old, new)
   failures through `HtmlDiffError`.
 
 Both versions preserve input markup. If your application displays an untrusted HTML diff, filter the
-output with [laravel-rust-purifier](https://oss.bowerbird.si/purifier/) before rendering it. See
-[Security and limits](security.md) for what the crate checks.
+output with [laravel-rust-purifier](https://oss.bowerbird.si/purifier/) before rendering it.
+
+## Next steps
+
+- Review resource bounds and HTML sanitization in [Security and limits](security.md).
+- Copy tested Rust and Laravel recipes from the [Cookbook](cookbook.md).
+- Look up every `HtmlDiffError` variant in [Troubleshooting](troubleshooting.md).

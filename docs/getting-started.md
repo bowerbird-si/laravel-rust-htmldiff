@@ -4,8 +4,10 @@ Install the adapter for Laravel for Rust or the framework-free core crate, then 
 
 Use Rust 1.99 or later. The adapter works with Laravel for Rust 0.2. Install the adapter from crates.io.
 
-```shellscript
-cargo add laravel-rust-htmldiff@0.1
+```sh
+cargo add laravel-rust-htmldiff
+# Or standalone without Laravel:
+cargo add laravel-rust-htmldiff-core
 ```
 
 For a standalone application, substitute `laravel-rust-htmldiff-core` in the command and use
@@ -90,5 +92,9 @@ This groups the preceding space with each date and produces one `del.diffmod` an
   so they start at different positions.
 - For a resource limit error, compare smaller sections or adjust the bounds for trusted inputs.
 
-See [Migrating from PHP](migrating-from-php.md) for pattern syntax and [Security and
-limits](security.md) for what to do before displaying a diff.
+## Next steps
+
+- [Cookbook](cookbook.md) — tested recipes for CSS styling, block expressions, whitespace options, Laravel defaults, and resource limits.
+- [Security and limits](security.md) — default resource caps and sanitizing untrusted diffs with `laravel-rust-purifier`.
+- [Troubleshooting](troubleshooting.md) — full `HtmlDiffError` reference and fixes for regex, overlap, and budget errors.
+- [Migrating from PHP](migrating-from-php.md) — side-by-side PHP mapping, pattern syntax, and deliberate differences.
