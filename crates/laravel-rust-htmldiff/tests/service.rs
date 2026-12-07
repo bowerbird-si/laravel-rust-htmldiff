@@ -39,3 +39,16 @@ async fn provider_seeds_default_config() -> Result<(), HtmlDiffError> {
     assert_eq!(service.diff("tom jerry", "tom&nbsp;jerry")?, "tom&nbsp;jerry");
     Ok(())
 }
+
+#[test]
+fn config_rejects_oversized_block_expression_without_copying() {
+    let oversized = "a".repeat(4 * 1024 + 1);
+    let config = HtmlDiffConfig::new().with_block_expression(oversized);
+    assert_eq!(
+        config.diff("", ""),
+        Err(HtmlDiffError::BlockExpressionTooLong {
+            actual: 4 * 1024 + 1,
+            max: 4 * 1024,
+        })
+    );
+}

@@ -24,7 +24,7 @@ Upstream internal classes (`Action`, `Mode`, `DiffMatch`, `Operation`, `MatchOpt
   - `repeating_words_accuracy(&mut self, value: f64) -> &mut Self` — default `1.0`. Must be finite and in `0.0..=1.0`.
   - `ignore_whitespace_differences(&mut self, ignore: bool) -> &mut Self` — default `true`.
   - `orphan_match_threshold(&mut self, value: f64) -> &mut Self` — default `0.0`. Must be finite and in `0.0..=1.0`.
-  - `add_block_expression(&mut self, expression: impl Into<String>) -> &mut Self` — appends a pattern string used to group matched spans into a single diff token.
+  - `add_block_expression(&mut self, expression: impl Into<Cow<'a, str>>) -> &mut Self` — appends a borrowed or owned pattern string used to group matched spans into a single diff token without copying borrowed patterns before limit validation.
   - `limits(&mut self, limits: Limits) -> &mut Self` — overrides default resource and work limits.
   - `build(&self) -> Result<String, HtmlDiffError>` — borrows `&self` without mutating or clearing inputs (repeatable builds return identical output).
 - **`WordSplitter`**

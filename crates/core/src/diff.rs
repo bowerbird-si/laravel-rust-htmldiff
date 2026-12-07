@@ -1,5 +1,7 @@
 // Ported from ssddanbrown/htmldiff v2.0.0 (src/Diff.php, b7bc848b, MIT License).
 
+use std::borrow::Cow;
+
 use crate::{
     HtmlDiffError, Limits, WordSplitter,
     matching::{MatchFinder, MatchOptions, remove_orphans},
@@ -22,7 +24,7 @@ pub struct Diff<'a> {
     new_html: &'a str,
     options: MatchOptions,
     orphan_match_threshold: f64,
-    block_expressions: Vec<String>,
+    block_expressions: Vec<Cow<'a, str>>,
     limits: Limits,
 }
 
@@ -106,7 +108,7 @@ impl<'a> Diff<'a> {
     /// let mut diff = Diff::new("Due 1 Jan", "Due 2 Jan");
     /// assert!(diff.add_block_expression(r"/\d+ Jan/").build().is_ok());
     /// ```
-    pub fn add_block_expression(&mut self, expression: impl Into<String>) -> &mut Self {
+    pub fn add_block_expression(&mut self, expression: impl Into<Cow<'a, str>>) -> &mut Self {
         self.block_expressions.push(expression.into());
         self
     }

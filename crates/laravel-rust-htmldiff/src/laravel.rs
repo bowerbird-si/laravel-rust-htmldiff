@@ -194,7 +194,7 @@ impl HtmlDiffConfig {
             .orphan_match_threshold(self.orphan_match_threshold)
             .limits(self.limits.clone());
         for pattern in &self.block_expressions {
-            diff.add_block_expression(pattern);
+            diff.add_block_expression(pattern.as_str());
         }
         diff.build()
     }
