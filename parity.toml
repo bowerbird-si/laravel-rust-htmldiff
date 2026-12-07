@@ -23,83 +23,180 @@ command = "conformance/generate.sh"
 outputs = ["conformance/fixtures"]
 
 [fixtures]
-count = 0
+count = 72
 source = "self"
 
 [parity]
-level = "partial"
+level = "full"
 verified = 2026-12-07
 
 [[ability]]
 id = "diff.core"
 upstream = "Diff::excecute and Diff::build for empty, identical, insert, delete, replace, exact leading-space &nbsp;, edge changes, and newlines between tags"
-status = "planned"
+status = "covered"
+tests = [
+  "conformance/cases/upstream.json#empty",
+  "conformance/cases/upstream.json#text",
+  "conformance/cases/upstream.json#insert-letter",
+  "conformance/cases/upstream.json#delete-letter",
+  "conformance/cases/upstream.json#replace-letter",
+  "conformance/cases/upstream.json#newlines",
+  "conformance/cases/upstream.json#edge-changes",
+  "conformance/cases/edge.json#identical",
+  "conformance/cases/edge.json#insert-empty",
+  "conformance/cases/edge.json#delete-empty",
+  "conformance/cases/edge.json#single-leading-space",
+  "conformance/cases/edge.json#double-leading-space",
+  "conformance/cases/edge.json#tab-leading-space",
+]
 core = true
 
 [[ability]]
 id = "diff.tags"
 upstream = "HTML tag preservation outside <ins>/<del>, lowercase <img prefix treated as a diffable word token, and attribute-insensitive tag key normalization"
-status = "planned"
+status = "covered"
+tests = [
+  "conformance/cases/upstream.json#insert-img",
+  "conformance/cases/upstream.json#delete-img",
+  "conformance/cases/edge.json#img-prefix",
+  "conformance/cases/edge.json#tag-case",
+  "conformance/cases/edge.json#tag-break-normalization",
+  "conformance/cases/edge.json#tag-no-name",
+  "conformance/cases/edge.json#ordinary-attributes",
+]
 core = true
 
 [[ability]]
 id = "diff.formatting_tags"
 upstream = "Special-case inline formatting tag stack (strong, b, i, em, big, small, u, sub, sup, strike, s) inspecting tag runs when non-tag extraction is empty and matching against the final slice token"
-status = "planned"
+status = "covered"
+tests = [
+  "conformance/cases/upstream.json#insert-formatting",
+  "conformance/cases/upstream.json#delete-formatting",
+  "conformance/cases/edge.json#preceding-text-before-formatting",
+  "conformance/cases/edge.json#formatting-mismatched-case",
+  "conformance/cases/edge.json#formatting-mismatched-attributes",
+  "conformance/cases/edge.json#formatting-end-of-operation",
+  "conformance/cases/edge.json#formatting-end-token-not-first-close",
+  "conformance/cases/edge.json#formatting-non-ascii-separator",
+]
 core = true
 
 [[ability]]
 id = "diff.entities"
 upstream = "HTML entities kept as distinct tokens, malformed entity state transitions, and &nbsp; joined with preceding whitespace when more than two tokens exist"
-status = "planned"
+status = "covered"
+tests = [
+  "conformance/cases/upstream.json#entities",
+  "conformance/cases/splitter.json#entity-then-tag",
+  "conformance/cases/splitter.json#entity-then-space",
+  "conformance/cases/splitter.json#double-ampersand",
+  "conformance/cases/splitter.json#leading-nbsp",
+  "conformance/cases/splitter.json#joined-nbsp",
+]
 core = true
 
 [[ability]]
 id = "diff.whitespace"
 upstream = "ignoreWhitespaceDifferences option (default true treats whitespace and &nbsp; as equal; false emits diff markup)"
-status = "planned"
+status = "covered"
+tests = [
+  "conformance/cases/upstream.json#whitespace-default",
+  "conformance/cases/upstream.json#whitespace-strict",
+  "conformance/cases/splitter.json#ascii-whitespace",
+  "conformance/cases/splitter.json#nbsp-scalar",
+]
 core = true
 
 [[ability]]
 id = "diff.multibyte"
 upstream = "UTF-8 multibyte text (CJK, accented Latin, Hebrew, emoji) tokenization and character-length orphan distance measurement"
-status = "planned"
+status = "covered"
+tests = [
+  "conformance/cases/upstream.json#chinese",
+  "conformance/cases/upstream.json#multibyte-space",
+  "conformance/cases/splitter.json#accents",
+  "conformance/cases/splitter.json#hebrew",
+  "conformance/cases/splitter.json#unicode-word-classes",
+  "conformance/cases/splitter.json#unicode-word-entity-classes",
+  "conformance/cases/splitter.json#emoji-and-punctuation",
+  "conformance/cases/options.json#orphan-maximum",
+]
 core = true
 
 [[ability]]
 id = "diff.granularity"
 upstream = "Multi-pass match granularity (min(4, min(old, new)) down to 1, stopping at first hit) and longest-match block decomposition"
-status = "planned"
+status = "covered"
+tests = [
+  "conformance/cases/upstream.json#match-granularity",
+  "conformance/cases/upstream.json#edge-changes",
+]
 core = true
 
 [[ability]]
 id = "diff.repeating_words"
 upstream = "repeatingWordsAccuracy option (0.0..=1.0, default 1.0) filtering keys whose occurrence count strictly exceeds total new token count * accuracy"
-status = "planned"
+status = "covered"
+tests = [
+  "conformance/cases/options.json#repetition-0.0",
+  "conformance/cases/options.json#repetition-0.5",
+  "conformance/cases/options.json#repetition-1.0",
+  "conformance/cases/options.json#repetition-threshold-equal",
+  "conformance/cases/options.json#repetition-half-prunes",
+]
 core = true
 
 [[ability]]
 id = "diff.orphan_matches"
 upstream = "orphanMatchThreshold option (0.0..=1.0, default 0.0) removing isolated small matches while advancing prev after every candidate"
-status = "planned"
+status = "covered"
+tests = [
+  "conformance/cases/upstream.json#orphan-drop",
+  "conformance/cases/upstream.json#orphan-keep",
+  "conformance/cases/options.json#orphan-advance-discarded",
+  "conformance/cases/options.json#orphan-maximum",
+]
 core = true
 
 [[ability]]
 id = "diff.block_expressions"
 upstream = "Diff::addBlockExpression grouping matched sequences into single tokens (including nested span end replacement and no flush on boundary) and rejecting duplicate start offsets"
-status = "planned"
+status = "covered"
+tests = [
+  "conformance/cases/upstream.json#date-change",
+  "conformance/cases/options.json#date-group",
+  "conformance/cases/options.json#nested-shorten-word",
+  "conformance/cases/options.json#nested-shorten-space",
+  "conformance/cases/options.json#overlapping-offset",
+  "conformance/cases/options.json#overlapping-old",
+  "conformance/cases/options.json#overlapping-new",
+  "conformance/cases/options.json#slash-flags",
+]
 core = true
 
 [[ability]]
 id = "splitter.words"
 upstream = "WordSplitter::convertHtmlToListOfWords splitting HTML tags, entities, whitespace, and Unicode words with trailing punctuation attachment"
-status = "planned"
+status = "covered"
+tests = [
+  "conformance/cases/splitter.json#tags-and-words",
+  "conformance/cases/splitter.json#empty",
+  "conformance/cases/splitter.json#first-tag-terminator",
+  "conformance/cases/splitter.json#unfinished-tag",
+  "conformance/cases/splitter.json#unfinished-entity",
+  "conformance/cases/splitter.json#unicode-word-classes",
+]
 core = true
 
 [[ability]]
 id = "diff.heavy_content"
 upstream = "Large tag attributes and heavy HTML inputs complete swiftly within bounded work"
-status = "planned"
+status = "covered"
+tests = [
+  "conformance/cases/upstream.json#large-attribute",
+  "crates/core/src/contracts.rs::diffs_large_attributes_without_matching_them_as_text",
+]
 core = true
 
 [[ability]]
@@ -107,6 +204,9 @@ id = "diff.pcre_block_expressions"
 upstream = "Arbitrary PCRE delimiters, modifiers, lookarounds, backreferences, and non-Unicode ASCII shorthand classes in Diff::addBlockExpression"
 status = "diverged"
 reason = "Rust compiles block expressions with the linear-time regex crate (accepting raw Rust regex syntax and /pattern/flags for i/m/s/u/x) and rejects lookarounds, backreferences, and unknown flags with HtmlDiffError::InvalidBlockExpression; Unicode character classes apply unless disabled."
+tests = [
+  "crates/core/src/contracts.rs::recognizes_only_slash_delimiters_and_supported_flags",
+]
 core = false
 
 [[ability]]
@@ -114,6 +214,11 @@ id = "diff.block_expressions_utf8_and_zero_width"
 upstream = "WordSplitter::findBlocks checking byte offsets on the final byte of multibyte characters, adding mb_strlen to byte offsets, and leaving zero-width matches grouping through EOF"
 status = "diverged"
 reason = "Rust checks block locations at each UTF-8 character's start byte offset with exact UTF-8 byte end spans and ignores zero-width matches so multibyte block spans never split mid-character and zero-width patterns cannot group the remainder of the document."
+tests = [
+  "conformance/cases/options.json#group-trailing-multibyte-byte-suffix",
+  "conformance/cases/options.json#group-multibyte-start",
+  "conformance/cases/options.json#group-zero-width",
+]
 core = false
 
 [[ability]]
@@ -121,6 +226,11 @@ id = "diff.limits_and_builder_lifecycle"
 upstream = "Diff::excecute spelling, single-use mutable build() clearing source strings, unchecked numeric properties, and unbounded input/comparison work"
 status = "diverged"
 reason = "Rust spells the static helper Diff::execute, keeps Diff::build(&self) reusable, validates finite 0.0..=1.0 options, block expressions, and resource/work-budget Limits up front, and returns Result<String, HtmlDiffError>."
+tests = [
+  "crates/core/src/contracts.rs::build_is_reusable",
+  "crates/core/src/contracts.rs::validates_options_and_limits_in_order_even_on_equal_inputs",
+  "crates/core/src/contracts.rs::bounds_match_work_per_build",
+]
 core = false
 
 [[ability]]

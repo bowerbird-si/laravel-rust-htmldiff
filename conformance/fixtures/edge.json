@@ -1,0 +1,81 @@
+{
+    "generated_by": {
+        "generator": "conformance/php/generate.php",
+        "php": "8.4.27",
+        "pcre": "10.44 2024-06-07",
+        "packages": {
+            "ssddanbrown/htmldiff": "v2.0.0"
+        }
+    },
+    "group": "edge",
+    "cases": [
+        {
+            "id": "identical",
+            "out": "<i>Some text</i>"
+        },
+        {
+            "id": "insert-empty",
+            "out": "<ins class=\"diffins\">test</ins>"
+        },
+        {
+            "id": "delete-empty",
+            "out": "<del class=\"diffdel\">test</del>"
+        },
+        {
+            "id": "single-leading-space",
+            "out": "<ins class=\"diffins\">&nbsp;x</ins>"
+        },
+        {
+            "id": "double-leading-space",
+            "out": "<ins class=\"diffins\">  x</ins>"
+        },
+        {
+            "id": "tab-leading-space",
+            "out": "<ins class=\"diffins\">\tx</ins>"
+        },
+        {
+            "id": "img-prefix",
+            "out": "<del class=\"diffmod\"><img src=\"before\"><imgx old></del><ins class=\"diffmod\"><img src=\"after\"><imgx new></ins><IMG src=\"after\">"
+        },
+        {
+            "id": "tag-case",
+            "out": "<P><p>text</P></p>"
+        },
+        {
+            "id": "tag-break-normalization",
+            "out": "<br/>test"
+        },
+        {
+            "id": "tag-no-name",
+            "out": "<  ><  /><del class=\"diffmod\">x</del><ins class=\"diffmod\">y</ins>"
+        },
+        {
+            "id": "ordinary-attributes",
+            "out": "<p class=\"after\">text</p>"
+        },
+        {
+            "id": "preceding-text-before-formatting",
+            "out": "<ins class=\"diffins\">text</ins><b><ins class=\"diffins\">more</ins></b>"
+        },
+        {
+            "id": "formatting-mismatched-case",
+            "out": "<B></b><ins class=\"mod\">"
+        },
+        {
+            "id": "formatting-mismatched-attributes",
+            "out": "<b class=\"x\"></b><ins class=\"mod\">"
+        },
+        {
+            "id": "formatting-end-of-operation",
+            "out": "<ins class=\"mod\">unchanged</ins>"
+        },
+        {
+            "id": "formatting-end-token-not-first-close",
+            "out": "<b><ins class=\"mod\">same</b></i> text"
+        },
+        {
+            "id": "formatting-non-ascii-separator",
+            "out": "<b x>"
+        }
+    ]
+}

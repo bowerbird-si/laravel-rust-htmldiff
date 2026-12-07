@@ -1,0 +1,97 @@
+{
+    "generated_by": {
+        "generator": "conformance/php/generate.php",
+        "php": "8.4.27",
+        "pcre": "10.44 2024-06-07",
+        "packages": {
+            "ssddanbrown/htmldiff": "v2.0.0"
+        }
+    },
+    "group": "upstream",
+    "cases": [
+        {
+            "id": "empty",
+            "out": ""
+        },
+        {
+            "id": "text",
+            "out": "a<ins class=\"diffins\">&nbsp;nother</ins> word is <del class=\"diffmod\">here</del><ins class=\"diffmod\">there</ins>"
+        },
+        {
+            "id": "insert-letter",
+            "out": "a <ins class=\"diffins\">b </ins>c"
+        },
+        {
+            "id": "delete-letter",
+            "out": "a <del class=\"diffdel\">b </del>c"
+        },
+        {
+            "id": "replace-letter",
+            "out": "a <del class=\"diffmod\">b</del><ins class=\"diffmod\">d</ins> c"
+        },
+        {
+            "id": "insert-img",
+            "out": "a b <ins class=\"diffins\"><img src=\"some_url\" /> </ins>c"
+        },
+        {
+            "id": "delete-img",
+            "out": "a b <del class=\"diffdel\"><img src=\"some_url\" /> </del>c"
+        },
+        {
+            "id": "insert-formatting",
+            "out": "Some <strong><i><ins class=\"mod\">plain</ins></i></strong> text"
+        },
+        {
+            "id": "delete-formatting",
+            "out": "Some <ins class=\"mod\">formatted</ins> text"
+        },
+        {
+            "id": "match-granularity",
+            "out": "This is a longer piece of text to <strong><ins class=\"mod\">ensure</ins></strong> the new blocksize algorithm works<ins class=\"diffins\">&nbsp;decently</ins>"
+        },
+        {
+            "id": "entities",
+            "out": "entities are&nbsp;separate <del class=\"diffmod\">amp;</del><ins class=\"diffmod\">&amp;</ins>words"
+        },
+        {
+            "id": "whitespace-default",
+            "out": "tom&nbsp;jerry"
+        },
+        {
+            "id": "whitespace-strict",
+            "out": "tom<del class=\"diffmod\">&nbsp;</del><ins class=\"diffmod\">&nbsp;</ins>jerry"
+        },
+        {
+            "id": "orphan-drop",
+            "out": "<del class=\"diffmod\">one a</del><ins class=\"diffmod\">two a nother</ins> word is somewhere"
+        },
+        {
+            "id": "orphan-keep",
+            "out": "<del class=\"diffmod\">one</del><ins class=\"diffmod\">two</ins> a<ins class=\"diffins\">&nbsp;nother</ins> word is somewhere"
+        },
+        {
+            "id": "date-change",
+            "out": "This is a date<del class=\"diffmod\"> 1 Jan 2016</del><ins class=\"diffmod\"> 22 Feb 2017</ins> that <del class=\"diffmod\">will</del><ins class=\"diffmod\">did</ins> change"
+        },
+        {
+            "id": "newlines",
+            "out": "<p>Section A</p><ins class=\"diffins\">\n\n</ins><p>Section B</p>"
+        },
+        {
+            "id": "edge-changes",
+            "out": "<del class=\"diffmod\">AAA</del><ins class=\"diffmod\">ZZZ</ins> BBB <del class=\"diffmod\">CCC</del><ins class=\"diffmod\">YYY</ins>"
+        },
+        {
+            "id": "chinese",
+            "out": "<del class=\"diffmod\">这个是中文内容, </del><ins class=\"diffmod\">这是中国语内容，</ins>PHP is the <del class=\"diffmod\">bast</del><ins class=\"diffmod\">best language.</ins>"
+        },
+        {
+            "id": "multibyte-space",
+            "out": "<del class=\"diffmod\">test測試</del><ins class=\"diffmod\">test 測試</ins>"
+        },
+        {
+            "id": "large-attribute",
+            "out": "6e0420502e9e7a7850c418d61a48183b78d3b0915af9a22adb9fc9387b338452"
+        }
+    ]
+}

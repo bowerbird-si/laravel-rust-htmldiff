@@ -1,0 +1,106 @@
+{
+  "cases": [
+    {
+      "id": "tags-and-words",
+      "fn": "word_splitter.split",
+      "text": "<p>Hello<span>there shiny new</span> World!</p>",
+      "block_expressions": []
+    },
+    {
+      "id": "accents",
+      "fn": "word_splitter.split",
+      "text": "<p>Voix, déjà naïve, über rôle.</p>",
+      "block_expressions": []
+    },
+    {
+      "id": "hebrew",
+      "fn": "word_splitter.split",
+      "text": "<p>שלום עולם</p>",
+      "block_expressions": []
+    },
+    {
+      "id": "empty",
+      "fn": "word_splitter.split",
+      "text": "",
+      "block_expressions": []
+    },
+    {
+      "id": "first-tag-terminator",
+      "fn": "word_splitter.split",
+      "text": "<a title=\">\">text</a>",
+      "block_expressions": []
+    },
+    {
+      "id": "unfinished-tag",
+      "fn": "word_splitter.split",
+      "text": "ok <a",
+      "block_expressions": []
+    },
+    {
+      "id": "unfinished-entity",
+      "fn": "word_splitter.split",
+      "text": "ok &amp",
+      "block_expressions": []
+    },
+    {
+      "id": "entity-then-tag",
+      "fn": "word_splitter.split",
+      "text": "&x<b>",
+      "block_expressions": []
+    },
+    {
+      "id": "entity-then-space",
+      "fn": "word_splitter.split",
+      "text": "&x y",
+      "block_expressions": []
+    },
+    {
+      "id": "double-ampersand",
+      "fn": "word_splitter.split",
+      "text": "&&amp;",
+      "block_expressions": []
+    },
+    {
+      "id": "leading-nbsp",
+      "fn": "word_splitter.split",
+      "text": " &nbsp;",
+      "block_expressions": []
+    },
+    {
+      "id": "joined-nbsp",
+      "fn": "word_splitter.split",
+      "text": "x &nbsp;",
+      "block_expressions": []
+    },
+    {
+      "id": "ascii-whitespace",
+      "fn": "word_splitter.split",
+      "text": "a\t\n\r\u000b\f b",
+      "block_expressions": []
+    },
+    {
+      "id": "nbsp-scalar",
+      "fn": "word_splitter.split",
+      "text": "a b",
+      "block_expressions": []
+    },
+    {
+      "id": "unicode-word-classes",
+      "fn": "word_splitter.split",
+      "text": "a‍b a‌b áb a‿b aःb a⃝b",
+      "block_expressions": []
+    },
+    {
+      "id": "unicode-word-entity-classes",
+      "fn": "word_splitter.split",
+      "text": "&a‍b; &a‌b; &áb; &a‿b; &aःb; &a⃝b;",
+      "block_expressions": []
+    },
+    {
+      "id": "emoji-and-punctuation",
+      "fn": "word_splitter.split",
+      "text": "hi!🙂 there?😃",
+      "block_expressions": []
+    }
+  ]
+}

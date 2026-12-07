@@ -1,0 +1,192 @@
+{
+    "generated_by": {
+        "generator": "conformance/php/generate.php",
+        "php": "8.4.27",
+        "pcre": "10.44 2024-06-07",
+        "packages": {
+            "ssddanbrown/htmldiff": "v2.0.0"
+        }
+    },
+    "group": "splitter",
+    "cases": [
+        {
+            "id": "tags-and-words",
+            "out": [
+                "<p>",
+                "Hello",
+                "<span>",
+                "there",
+                " ",
+                "shiny",
+                " ",
+                "new",
+                "</span>",
+                " ",
+                "World!",
+                "</p>"
+            ]
+        },
+        {
+            "id": "accents",
+            "out": [
+                "<p>",
+                "Voix,",
+                " ",
+                "déjà",
+                " ",
+                "naïve,",
+                " ",
+                "über",
+                " ",
+                "rôle.",
+                "</p>"
+            ]
+        },
+        {
+            "id": "hebrew",
+            "out": [
+                "<p>",
+                "שלום",
+                " ",
+                "עולם",
+                "</p>"
+            ]
+        },
+        {
+            "id": "empty",
+            "out": []
+        },
+        {
+            "id": "first-tag-terminator",
+            "out": [
+                "<a title=\">",
+                "\"",
+                ">",
+                "text",
+                "</a>"
+            ]
+        },
+        {
+            "id": "unfinished-tag",
+            "out": [
+                "ok",
+                " ",
+                "<a"
+            ]
+        },
+        {
+            "id": "unfinished-entity",
+            "out": [
+                "ok",
+                " ",
+                "&amp"
+            ]
+        },
+        {
+            "id": "entity-then-tag",
+            "out": [
+                "&x",
+                "<b>"
+            ]
+        },
+        {
+            "id": "entity-then-space",
+            "out": [
+                "&x",
+                " ",
+                "y"
+            ]
+        },
+        {
+            "id": "double-ampersand",
+            "out": [
+                "&",
+                "&",
+                "amp;"
+            ]
+        },
+        {
+            "id": "leading-nbsp",
+            "out": [
+                " ",
+                "&nbsp;"
+            ]
+        },
+        {
+            "id": "joined-nbsp",
+            "out": [
+                "x",
+                " &nbsp;"
+            ]
+        },
+        {
+            "id": "ascii-whitespace",
+            "out": [
+                "a",
+                "\t\n\r\u000b\f ",
+                "b"
+            ]
+        },
+        {
+            "id": "nbsp-scalar",
+            "out": [
+                "a ",
+                "b"
+            ]
+        },
+        {
+            "id": "unicode-word-classes",
+            "out": [
+                "a‍",
+                "b",
+                " ",
+                "a‌",
+                "b",
+                " ",
+                "áb",
+                " ",
+                "a‿b",
+                " ",
+                "aः",
+                "b",
+                " ",
+                "a⃝",
+                "b"
+            ]
+        },
+        {
+            "id": "unicode-word-entity-classes",
+            "out": [
+                "&a",
+                "‍",
+                "b;",
+                " ",
+                "&a",
+                "‌",
+                "b;",
+                " ",
+                "&áb;",
+                " ",
+                "&a‿b;",
+                " ",
+                "&a",
+                "ः",
+                "b;",
+                " ",
+                "&a",
+                "⃝",
+                "b;"
+            ]
+        },
+        {
+            "id": "emoji-and-punctuation",
+            "out": [
+                "hi!",
+                "🙂",
+                " ",
+                "there?",
+                "😃"
+            ]
+        }
+    ]
+}

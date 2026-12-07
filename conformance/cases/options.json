@@ -1,0 +1,171 @@
+{
+  "cases": [
+    {
+      "id": "repetition-0.0",
+      "fn": "diff.build",
+      "old": "a a a a a b",
+      "new": "a a a a a c",
+      "repeating_words_accuracy": 0.0
+    },
+    {
+      "id": "repetition-0.5",
+      "fn": "diff.build",
+      "old": "a a a a a b",
+      "new": "a a a a a c",
+      "repeating_words_accuracy": 0.5
+    },
+    {
+      "id": "repetition-1.0",
+      "fn": "diff.build",
+      "old": "a a a a a b",
+      "new": "a a a a a c",
+      "repeating_words_accuracy": 1.0
+    },
+    {
+      "id": "repetition-threshold-equal",
+      "fn": "diff.build",
+      "old": "a",
+      "new": "a a",
+      "repeating_words_accuracy": 0.6666666666666666
+    },
+    {
+      "id": "orphan-advance-discarded",
+      "fn": "diff.build",
+      "old": "longinitialgap&amp;yyyy&BiggerMatch;zz",
+      "new": "LONGINITIALGAP&amp;YYYY&BiggerMatch;ZZ",
+      "orphan_match_threshold": 0.5
+    },
+    {
+      "id": "orphan-maximum",
+      "fn": "diff.build",
+      "old": "áááá&nbsp;💙 is the end",
+      "new": "éééé&nbsp;💚 is the end",
+      "orphan_match_threshold": 1.0
+    },
+    {
+      "id": "date-group",
+      "fn": "word_splitter.split",
+      "text": "This is a date 1 Jan 2016 that",
+      "block_expressions": [
+        "/[\\d]{1,2}[\\s]*(Jan|Feb)[\\s]*[\\d]{4}/"
+      ]
+    },
+    {
+      "id": "nested-shorten-word",
+      "fn": "word_splitter.split",
+      "text": "abcdefghij",
+      "block_expressions": [
+        "/abcdefghij/",
+        "/def/"
+      ]
+    },
+    {
+      "id": "nested-shorten-space",
+      "fn": "word_splitter.split",
+      "text": "ab def gh",
+      "block_expressions": [
+        "/ab def gh/",
+        "/def/"
+      ]
+    },
+    {
+      "id": "overlapping-offset",
+      "fn": "word_splitter.split",
+      "text": "aa bb",
+      "block_expressions": [
+        "/bb/",
+        "/b/"
+      ],
+      "overlap_offset": 3
+    },
+    {
+      "id": "overlapping-old",
+      "fn": "diff.build",
+      "old": "old aa",
+      "new": "new bb",
+      "block_expressions": [
+        "/aa/",
+        "/a/"
+      ],
+      "overlap_offset": 4
+    },
+    {
+      "id": "overlapping-new",
+      "fn": "diff.build",
+      "old": "old bb",
+      "new": "new aa",
+      "block_expressions": [
+        "/aa/",
+        "/a/"
+      ],
+      "overlap_offset": 4
+    },
+    {
+      "id": "group-trailing-multibyte-byte-suffix",
+      "fn": "word_splitter.split",
+      "text": "aéx",
+      "block_expressions": [
+        "/aé/u"
+      ],
+      "php_out": [
+        "aéx"
+      ],
+      "rust_out": [
+        "aé",
+        "x"
+      ]
+    },
+    {
+      "id": "slash-flags",
+      "fn": "word_splitter.split",
+      "text": "one W/aY two",
+      "block_expressions": [
+        "/w\\/ay/i"
+      ]
+    },
+    {
+      "id": "repetition-half-prunes",
+      "fn": "diff.build",
+      "old": "a",
+      "new": "a a",
+      "repeating_words_accuracy": 0.5
+    },
+    {
+      "id": "group-multibyte-start",
+      "fn": "word_splitter.split",
+      "text": "a été b",
+      "block_expressions": [
+        "/été/u"
+      ],
+      "php_out": [
+        "a",
+        " ",
+        "été",
+        " ",
+        "b"
+      ],
+      "rust_out": [
+        "a",
+        " été",
+        " ",
+        "b"
+      ]
+    },
+    {
+      "id": "group-zero-width",
+      "fn": "word_splitter.split",
+      "text": "a b",
+      "block_expressions": [
+        "/^/"
+      ],
+      "php_out": [
+        "a b"
+      ],
+      "rust_out": [
+        "a",
+        " ",
+        "b"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "cases": [
+    {
+      "id": "identical",
+      "fn": "diff.execute",
+      "old": "<i>Some text</i>",
+      "new": "<i>Some text</i>"
+    },
+    {
+      "id": "insert-empty",
+      "fn": "diff.execute",
+      "old": "",
+      "new": "test"
+    },
+    {
+      "id": "delete-empty",
+      "fn": "diff.execute",
+      "old": "test",
+      "new": ""
+    },
+    {
+      "id": "single-leading-space",
+      "fn": "diff.execute",
+      "old": "",
+      "new": " x"
+    },
+    {
+      "id": "double-leading-space",
+      "fn": "diff.execute",
+      "old": "",
+      "new": "  x"
+    },
+    {
+      "id": "tab-leading-space",
+      "fn": "diff.execute",
+      "old": "",
+      "new": "\tx"
+    },
+    {
+      "id": "img-prefix",
+      "fn": "diff.execute",
+      "old": "<img src=\"before\"><imgx old><IMG src=\"before\">",
+      "new": "<img src=\"after\"><imgx new><IMG src=\"after\">"
+    },
+    {
+      "id": "tag-case",
+      "fn": "diff.execute",
+      "old": "<P>text</P>",
+      "new": "<p>text</p>"
+    },
+    {
+      "id": "tag-break-normalization",
+      "fn": "diff.execute",
+      "old": "<br />test",
+      "new": "<br/>test"
+    },
+    {
+      "id": "tag-no-name",
+      "fn": "diff.execute",
+      "old": "< >< />x",
+      "new": "<  ><  />y"
+    },
+    {
+      "id": "ordinary-attributes",
+      "fn": "diff.execute",
+      "old": "<p class=\"before\">text</p>",
+      "new": "<p class=\"after\">text</p>"
+    },
+    {
+      "id": "preceding-text-before-formatting",
+      "fn": "diff.execute",
+      "old": "",
+      "new": "text<b>more</b>"
+    },
+    {
+      "id": "formatting-mismatched-case",
+      "fn": "diff.execute",
+      "old": "",
+      "new": "<B></b>"
+    },
+    {
+      "id": "formatting-mismatched-attributes",
+      "fn": "diff.execute",
+      "old": "",
+      "new": "<b class=\"x\"></b>"
+    },
+    {
+      "id": "formatting-end-of-operation",
+      "fn": "diff.execute",
+      "old": "<b>unchanged</b>",
+      "new": "unchanged"
+    },
+    {
+      "id": "formatting-end-token-not-first-close",
+      "fn": "diff.execute",
+      "old": "same text",
+      "new": "<b>same</b></i> text"
+    },
+    {
+      "id": "formatting-non-ascii-separator",
+      "fn": "diff.execute",
+      "old": "",
+      "new": "<b x>"
+    }
+  ]
+}

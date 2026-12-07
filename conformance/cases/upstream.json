@@ -1,0 +1,135 @@
+{
+  "cases": [
+    {
+      "id": "empty",
+      "fn": "diff.execute",
+      "old": "",
+      "new": ""
+    },
+    {
+      "id": "text",
+      "fn": "diff.execute",
+      "old": "a word is here",
+      "new": "a nother word is there"
+    },
+    {
+      "id": "insert-letter",
+      "fn": "diff.execute",
+      "old": "a c",
+      "new": "a b c"
+    },
+    {
+      "id": "delete-letter",
+      "fn": "diff.execute",
+      "old": "a b c",
+      "new": "a c"
+    },
+    {
+      "id": "replace-letter",
+      "fn": "diff.execute",
+      "old": "a b c",
+      "new": "a d c"
+    },
+    {
+      "id": "insert-img",
+      "fn": "diff.execute",
+      "old": "a b c",
+      "new": "a b <img src=\"some_url\" /> c"
+    },
+    {
+      "id": "delete-img",
+      "fn": "diff.execute",
+      "old": "a b <img src=\"some_url\" /> c",
+      "new": "a b c"
+    },
+    {
+      "id": "insert-formatting",
+      "fn": "diff.execute",
+      "old": "Some plain text",
+      "new": "Some <strong><i>plain</i></strong> text"
+    },
+    {
+      "id": "delete-formatting",
+      "fn": "diff.execute",
+      "old": "Some <strong><i>formatted</i></strong> text",
+      "new": "Some formatted text"
+    },
+    {
+      "id": "match-granularity",
+      "fn": "diff.execute",
+      "old": "This is a longer piece of text to ensure the new blocksize algorithm works",
+      "new": "This is a longer piece of text to <strong>ensure</strong> the new blocksize algorithm works decently"
+    },
+    {
+      "id": "entities",
+      "fn": "diff.execute",
+      "old": "entities are separate amp;words",
+      "new": "entities are&nbsp;separate &amp;words"
+    },
+    {
+      "id": "whitespace-default",
+      "fn": "diff.execute",
+      "old": "tom jerry",
+      "new": "tom&nbsp;jerry"
+    },
+    {
+      "id": "whitespace-strict",
+      "fn": "diff.build",
+      "old": "tom jerry",
+      "new": "tom&nbsp;jerry",
+      "ignore_whitespace_differences": false
+    },
+    {
+      "id": "orphan-drop",
+      "fn": "diff.build",
+      "old": "one a word is somewhere",
+      "new": "two a nother word is somewhere",
+      "orphan_match_threshold": 0.2
+    },
+    {
+      "id": "orphan-keep",
+      "fn": "diff.build",
+      "old": "one a word is somewhere",
+      "new": "two a nother word is somewhere",
+      "orphan_match_threshold": 0.1
+    },
+    {
+      "id": "date-change",
+      "fn": "diff.build",
+      "old": "This is a date 1 Jan 2016 that will change",
+      "new": "This is a date 22 Feb 2017 that did change",
+      "block_expressions": [
+        "/[\\d]{1,2}[\\s]*(Jan|Feb)[\\s]*[\\d]{4}/"
+      ]
+    },
+    {
+      "id": "newlines",
+      "fn": "diff.execute",
+      "old": "<p>Section A</p><p>Section B</p>",
+      "new": "<p>Section A</p>\n\n<p>Section B</p>"
+    },
+    {
+      "id": "edge-changes",
+      "fn": "diff.execute",
+      "old": "AAA BBB CCC",
+      "new": "ZZZ BBB YYY"
+    },
+    {
+      "id": "chinese",
+      "fn": "diff.execute",
+      "old": "这个是中文内容, PHP is the bast",
+      "new": "这是中国语内容，PHP is the best language."
+    },
+    {
+      "id": "multibyte-space",
+      "fn": "diff.execute",
+      "old": "test測試",
+      "new": "test 測試"
+    },
+    {
+      "id": "large-attribute",
+      "fn": "diff.execute",
+      "large_attribute": true
+    }
+  ]
+}

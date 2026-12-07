@@ -1,0 +1,122 @@
+{
+    "generated_by": {
+        "generator": "conformance/php/generate.php",
+        "php": "8.4.27",
+        "pcre": "10.44 2024-06-07",
+        "packages": {
+            "ssddanbrown/htmldiff": "v2.0.0"
+        }
+    },
+    "group": "options",
+    "cases": [
+        {
+            "id": "repetition-0.0",
+            "out": "<del class=\"diffmod\">a a a a a b</del><ins class=\"diffmod\">a a a a a c</ins>"
+        },
+        {
+            "id": "repetition-0.5",
+            "out": "a a a a a <del class=\"diffmod\">b</del><ins class=\"diffmod\">c</ins>"
+        },
+        {
+            "id": "repetition-1.0",
+            "out": "a a a a a <del class=\"diffmod\">b</del><ins class=\"diffmod\">c</ins>"
+        },
+        {
+            "id": "repetition-threshold-equal",
+            "out": "a<ins class=\"diffins\">&nbsp;a</ins>"
+        },
+        {
+            "id": "orphan-advance-discarded",
+            "out": "<del class=\"diffmod\">longinitialgap&amp;yyyy</del><ins class=\"diffmod\">LONGINITIALGAP&amp;YYYY</ins>&BiggerMatch;<del class=\"diffmod\">zz</del><ins class=\"diffmod\">ZZ</ins>"
+        },
+        {
+            "id": "orphan-maximum",
+            "out": "<del class=\"diffmod\">áááá&nbsp;💙</del><ins class=\"diffmod\">éééé&nbsp;💚</ins> is the end"
+        },
+        {
+            "id": "date-group",
+            "out": [
+                "This",
+                " ",
+                "is",
+                " ",
+                "a",
+                " ",
+                "date",
+                " 1 Jan 2016",
+                " ",
+                "that"
+            ]
+        },
+        {
+            "id": "nested-shorten-word",
+            "out": [
+                "abcdefghij"
+            ]
+        },
+        {
+            "id": "nested-shorten-space",
+            "out": [
+                "ab def",
+                " ",
+                "gh"
+            ]
+        },
+        {
+            "id": "overlapping-offset",
+            "out": {
+                "error": "overlapping_block_expression",
+                "expression": "/b/"
+            }
+        },
+        {
+            "id": "overlapping-old",
+            "out": {
+                "error": "overlapping_block_expression",
+                "expression": "/a/"
+            }
+        },
+        {
+            "id": "overlapping-new",
+            "out": {
+                "error": "overlapping_block_expression",
+                "expression": "/a/"
+            }
+        },
+        {
+            "id": "group-trailing-multibyte-byte-suffix",
+            "out": [
+                "aéx"
+            ]
+        },
+        {
+            "id": "slash-flags",
+            "out": [
+                "one",
+                " W/aY",
+                " ",
+                "two"
+            ]
+        },
+        {
+            "id": "repetition-half-prunes",
+            "out": "<del class=\"diffmod\">a</del><ins class=\"diffmod\">a a</ins>"
+        },
+        {
+            "id": "group-multibyte-start",
+            "out": [
+                "a",
+                " ",
+                "été",
+                " ",
+                "b"
+            ]
+        },
+        {
+            "id": "group-zero-width",
+            "out": [
+                "a b"
+            ]
+        }
+    ]
+}
