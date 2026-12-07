@@ -1,0 +1,36 @@
+[package]
+name = "laravel-rust-htmldiff-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[workspace]
+members = ["."]
+
+[dependencies]
+laravel-rust-htmldiff-core = { path = "../crates/core" }
+libfuzzer-sys = "0.4"
+
+[[bin]]
+name = "diff_html"
+path = "fuzz_targets/diff_html.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "split_words"
+path = "fuzz_targets/split_words.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "block_expressions"
+path = "fuzz_targets/block_expressions.rs"
+test = false
+doc = false
+bench = false

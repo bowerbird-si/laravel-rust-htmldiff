@@ -79,7 +79,7 @@ diffs of untrusted HTML.
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-13 tests · 72 PHP fixtures (counted by `kit readme`)
+13 tests · 72 PHP fixtures · 3 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->
