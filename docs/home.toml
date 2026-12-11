@@ -3,7 +3,7 @@
 
 tagline = "Visual HTML diffs for Rust and Laravel for Rust, ported from ssddanbrown/htmldiff."
 lead = "Compare two HTML revisions and mark additions and removals with `<ins>` and `<del>`, verified against 75 PHP-generated fixtures. Reusable builders, explicit resource limits, zero unsafe code, and a Laravel for Rust service provider."
-install = "cargo add laravel-rust-htmldiff"
+install = "cargo add laravel-rust-htmldiff@0.2"
 
 [[feature]]
 title = "PHP is the oracle"
