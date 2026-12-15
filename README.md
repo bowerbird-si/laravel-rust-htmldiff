@@ -87,6 +87,7 @@ diffs of untrusted HTML.
 <!-- kit:related -->
 ## Related packages
 
+- [`laravel-go-htmldiff`](https://github.com/bowerbird-si/laravel-go-htmldiff): the Go version of this package.
 - [`laravel-rust-purifier`](https://github.com/bowerbird-si/laravel-rust-purifier) ([docs](https://oss.bowerbird.si/purifier/)): filter untrusted HTML before displaying revision diffs.
 - [`laravel-rust-markdown`](https://github.com/bowerbird-si/laravel-rust-markdown): render Markdown revisions to HTML before diffing them.
 - [`laravel-rust-html-to-markdown`](https://github.com/bowerbird-si/laravel-rust-html-to-markdown): convert stored HTML revisions to Markdown.
